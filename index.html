@@ -21,7 +21,7 @@
     <div class="brand">
       <div class="logo-mark">|ψ⟩</div>
       <div>
-        <h1>BitKet <span class="badge">v2.2 · Offline 5-Qubit Lab</span></h1>
+        <h1>BitKet <span class="badge">v2.3 · Offline 5-Qubit Lab</span></h1>
         <p class="subtitle">Zero-Server 32-State Hilbert &amp; Density-Matrix Workbench</p>
       </div>
     </div>
@@ -117,15 +117,22 @@
               </div>
               <span id="step-indicator" class="step-indicator">Step: All</span>
             </div>
-            <p class="hint-line">Tip: Click any gate box to remove it, or use the Step scrubber above to inspect intermediate Bloch vectors and entanglement gate-by-gate.</p>
+            <p class="hint-line">Tip: Click any step number (1, 2…) to scrub up to that gate, or click a gate box to remove it.</p>
           </div>
           <div class="card">
             <div class="card-head">
               <h2>Hardware Simulator &amp; Noise Model</h2>
-              <label class="toggle-label">
-                <input id="chk-density" type="checkbox">
-                <span>Exact 32×32 Density Matrix (16 KB L1)</span>
-              </label>
+              <div class="noise-controls-head">
+                <div class="preset-row" id="noise-presets">
+                  <button class="chip active" data-noise-preset="ideal">Ideal (0%)</button>
+                  <button class="chip" data-noise-preset="nisq">IBM NISQ</button>
+                  <button class="chip" data-noise-preset="heavy">High Decoherence</button>
+                </div>
+                <label class="toggle-label">
+                  <input id="chk-density" type="checkbox">
+                  <span>32×32 Density Matrix (16 KB L1)</span>
+                </label>
+              </div>
             </div>
             <div class="noise-grid">
               <label><span class="noise-head"><span>Bit-Flip p<sub>X</sub></span><strong id="lbl-px">0.00</strong></span>
@@ -150,7 +157,7 @@
               <strong id="m-purity">1.0000</strong>
             </div>
             <div class="metric-box">
-              <span class="metric-lbl">Entanglement S(A)</span>
+              <span id="m-ent-lbl" class="metric-lbl">Entanglement S(A)</span>
               <strong id="m-ent">1.0000 bits</strong>
             </div>
             <div class="metric-box">
@@ -211,7 +218,7 @@
         </div>
         <div class="bb84-controls">
           <label>Photons
-            <select id="bb84-count"><option value="16" selected>16</option><option value="24">24</option><option value="32">32</option></select>
+            <select id="bb84-count"><option value="16">16</option><option value="32" selected>32</option><option value="64">64</option></select>
           </label>
           <label class="toggle-label spy-toggle">
             <input id="bb84-eve" type="checkbox">
@@ -220,7 +227,7 @@
           <label>Fiber Noise: <strong id="bb84-noise-lbl">0%</strong>
             <input id="bb84-noise" type="range" min="0" max="0.2" step="0.02" value="0">
           </label>
-          <button id="btn-run-bb84" class="btn primary">Transmit Photons</button>
+          <button id="btn-run-bb84" class="btn primary">Resample Photons</button>
         </div>
       </div>
       <div class="metrics-strip bb84-metrics">
