@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BitKet — Offline 5-Qubit Quantum &amp; Cryptography Workbench</title>
+  <meta name="description" content="Zero-install, offline 5-qubit quantum circuit simulator, 32x32 density-matrix noise model, BB84 QKD spy lab, and auto-graded student challenges.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="BitKet — Zero-Install 5-Qubit Quantum &amp; Cryptography Workbench">
+  <meta property="og:description" content="Interactive 5-qubit Bloch spheres, step-by-step gate scrubber, T1/T2 noise, BB84 eavesdropper lab, OpenQASM 2.0, and 5 auto-graded challenges. Runs 100% offline in browser.">
+  <meta property="og:url" content="https://thespst.github.io/bitket/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="BitKet — Offline 5-Qubit Quantum &amp; Cryptography Lab">
+  <meta name="twitter:description" content="Watch quantum entanglement, cosmic-ray error correction, and BB84 eavesdropping live in your browser with zero installs.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2338bdf8'/><text x='32' y='41' font-size='28' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2307101f'>|ψ⟩</text></svg>">
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.min.css?v=28">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo-mark">|ψ⟩</div>
+      <div>
+        <h1>BitKet <span class="badge">v2.2 · Offline 5-Qubit Lab</span></h1>
+        <p class="subtitle">Zero-Server 32-State Hilbert &amp; Density-Matrix Workbench</p>
+      </div>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="workbench">Circuit Workbench</button>
+      <button class="tab-btn" data-tab="labs">Guided Labs (5)</button>
+      <button class="tab-btn" data-tab="bb84">BB84 &amp; Spy Lab</button>
+    </nav>
+    <div class="top-actions">
+      <span id="runtime-pill" class="runtime-pill">Engine: Offline JS (512B Parity)</span>
+      <button id="btn-share" class="btn secondary">Copy Share URL</button>
+      <button id="btn-import-qasm" class="btn secondary">Import OpenQASM</button>
+      <button id="btn-qasm" class="btn secondary">Export OpenQASM</button>
+    </div>
+  </header>
+  <main class="container">
+    <div id="outreach-banner" class="outreach-banner">
+      <div class="outreach-copy">
+        <strong>New here? Try BitKet in 15 seconds</strong>
+        <span>Zero installs · Runs 100% offline in your browser · Built for classrooms, QKD/PQC demos, and instant circuit debugging</span>
+      </div>
+      <div class="outreach-actions">
+        <button id="btn-tour-bb84" class="btn small primary">1. Catch a Quantum Spy (BB84)</button>
+        <button id="btn-tour-step" class="btn small secondary">2. Step Entanglement (0→2)</button>
+        <button id="btn-tour-qec" class="btn small secondary">3. Fix Cosmic-Ray Bit Flip (Lab 4)</button>
+        <button id="btn-dismiss-banner" class="btn small" title="Dismiss banner">✕</button>
+      </div>
+    </div>
+    <section id="tab-workbench" class="tab-panel active">
+      <div class="workbench-grid">
+        <div class="left-col">
+          <div class="card">
+            <div class="card-head">
+              <h2>Circuit Pipeline &amp; Seed</h2>
+              <div class="preset-row">
+                <button class="chip" data-preset="bell">Bell |Φ+⟩</button>
+                <button class="chip" data-preset="ghz">GHZ-5</button>
+                <button class="chip" data-preset="teleport">Teleportation</button>
+                <button class="chip" data-preset="qec">3-Qubit QEC</button>
+                <button class="chip" data-preset="grover">Grover |10101⟩</button>
+                <button class="chip" data-preset="qft">QFT-5</button>
+                <button class="chip danger" id="btn-clear">Reset</button>
+              </div>
+            </div>
+            <div class="seed-bar">
+              <input id="seed-input" type="text" spellcheck="false" value="BITKET: H(0) >> CNOT(0, 1)" aria-label="Circuit seed expression">
+              <button id="btn-run-seed" class="btn primary">Run</button>
+            </div>
+            <div id="seed-error" class="error-banner hidden"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Gate Palette &amp; 5-Qubit Circuit</h2>
+              <span class="muted">Click a gate below to append using selected wires</span>
+            </div>
+            <div class="gate-controls">
+              <label>q0 / Target <select id="sel-q0"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option></select></label>
+              <label>q1 / Ctrl / CBit <select id="sel-q1"><option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option></select></label>
+              <label>q2 (Toffoli) <select id="sel-q2"><option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+              <label class="angle-wrap">Angle θ = <span id="angle-val">1.05</span> rad
+                <input id="angle-slider" type="range" min="-3.14159" max="3.14159" step="0.01" value="1.0472">
+              </label>
+            </div>
+            <div class="palette" id="gate-palette">
+              <button class="gate-btn" data-gate="H">H</button>
+              <button class="gate-btn" data-gate="X">X</button>
+              <button class="gate-btn" data-gate="Y">Y</button>
+              <button class="gate-btn" data-gate="Z">Z</button>
+              <button class="gate-btn" data-gate="S">S</button>
+              <button class="gate-btn" data-gate="T">T</button>
+              <button class="gate-btn rot" data-gate="RX">RX(θ)</button>
+              <button class="gate-btn rot" data-gate="RY">RY(θ)</button>
+              <button class="gate-btn rot" data-gate="RZ">RZ(θ)</button>
+              <button class="gate-btn rot" data-gate="PHASE">P(θ)</button>
+              <button class="gate-btn ent" data-gate="CNOT">CNOT</button>
+              <button class="gate-btn ent" data-gate="CZ">CZ</button>
+              <button class="gate-btn ent" data-gate="SWAP">SWAP</button>
+              <button class="gate-btn ent" data-gate="TOFFOLI">CCNOT</button>
+              <button class="gate-btn meas" data-gate="M">M(q)</button>
+              <button class="gate-btn meas" data-gate="IF_X">IF(c,X)</button>
+              <button class="gate-btn meas" data-gate="IF_Z">IF(c,Z)</button>
+              <button class="gate-btn ent" data-gate="H_ALL">H_ALL</button>
+              <button class="gate-btn ent" data-gate="X_ALL">X_ALL</button>
+              <button class="gate-btn ent" data-gate="MCZ">MCZ</button>
+            </div>
+            <div id="circuit-diagram" class="circuit-diagram" aria-label="5-qubit quantum circuit diagram"></div>
+            <div class="scrubber-bar">
+              <div class="scrubber-btns">
+                <button id="btn-step-zero" class="btn small">⏮ 0</button>
+                <button id="btn-step-prev" class="btn small">◀ Step</button>
+                <button id="btn-step-next" class="btn small">Step ▶</button>
+                <button id="btn-step-all" class="btn small">Run All ⏭</button>
+              </div>
+              <span id="step-indicator" class="step-indicator">Step: All</span>
+            </div>
+            <p class="hint-line">Tip: Click any gate box to remove it, or use the Step scrubber above to inspect intermediate Bloch vectors and entanglement gate-by-gate.</p>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Hardware Simulator &amp; Noise Model</h2>
+              <label class="toggle-label">
+                <input id="chk-density" type="checkbox">
+                <span>Exact 32×32 Density Matrix (16 KB L1)</span>
+              </label>
+            </div>
+            <div class="noise-grid">
+              <label><span class="noise-head"><span>Bit-Flip p<sub>X</sub></span><strong id="lbl-px">0.00</strong></span>
+                <input id="noise-px" type="range" min="0" max="0.25" step="0.01" value="0">
+              </label>
+              <label><span class="noise-head"><span>Depolarizing p<sub>dep</sub></span><strong id="lbl-dep">0.00</strong></span>
+                <input id="noise-dep" type="range" min="0" max="0.25" step="0.01" value="0">
+              </label>
+              <label><span class="noise-head"><span>T<sub>1</sub> Decay γ</span><strong id="lbl-t1">0.00</strong></span>
+                <input id="noise-t1" type="range" min="0" max="0.4" step="0.01" value="0">
+              </label>
+              <label><span class="noise-head"><span>T<sub>2</sub> Dephasing λ</span><strong id="lbl-t2">0.00</strong></span>
+                <input id="noise-t2" type="range" min="0" max="0.4" step="0.01" value="0">
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="right-col">
+          <div class="card metrics-strip">
+            <div class="metric-box">
+              <span class="metric-lbl">Purity Tr(ρ²)</span>
+              <strong id="m-purity">1.0000</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-lbl">Entanglement S(A)</span>
+              <strong id="m-ent">1.0000 bits</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-lbl">Basis Entropy H(p)</span>
+              <strong id="m-shannon">1.0000 bits</strong>
+            </div>
+            <div class="metric-box">
+              <span class="metric-lbl">Classical Bits c[0..4]</span>
+              <strong id="m-cbits">00000</strong>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>Reduced Single-Qubit Bloch Spheres</h2>
+              <span class="muted">Radius shrinks under entanglement or noise</span>
+            </div>
+            <div id="bloch-grid" class="bloch-grid"></div>
+          </div>
+          <div class="card">
+            <div class="card-head">
+              <h2>32-State Probabilities &amp; Phase</h2>
+              <div class="state-actions">
+                <label class="toggle-label"><input id="chk-nonzero" type="checkbox" checked> Non-zero only</label>
+                <button id="btn-shots" class="btn small">Sample 1024 Shots</button>
+                <button id="btn-collapse" class="btn small">Collapse Measure</button>
+              </div>
+            </div>
+            <div id="shot-summary" class="shot-summary hidden"></div>
+            <div id="states-grid" class="states-grid"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="tab-labs" class="tab-panel">
+      <div class="labs-layout">
+        <div class="card lab-list" id="lab-list"></div>
+        <div class="card lab-detail">
+          <h2 id="lab-title">Select a Lab</h2>
+          <p id="lab-desc" class="lab-desc"></p>
+          <div class="lab-meta" id="lab-meta"></div>
+          <label class="lab-editor-lbl">Your Circuit Seed:</label>
+          <textarea id="lab-seed-box" rows="3" spellcheck="false"></textarea>
+          <div class="lab-btn-row">
+            <button id="btn-grade-lab" class="btn primary">Run Auto-Grader</button>
+            <button id="btn-load-workbench" class="btn secondary">Open in Workbench</button>
+            <button id="btn-lab-hint" class="btn secondary">Show Hint</button>
+            <button id="btn-lab-solution" class="btn secondary">Load Solution</button>
+          </div>
+          <div id="lab-grade-result" class="grade-result hidden"></div>
+        </div>
+      </div>
+    </section>
+    <section id="tab-bb84" class="tab-panel">
+      <div class="card bb84-header">
+        <div>
+          <h2>BB84 Quantum Key Distribution &amp; Eavesdropper (Eve) Simulator</h2>
+          <p class="muted">Every transmitted photon uses <code>StateVector32</code> encoding, projective collapse, and optional eavesdropper intercept-resend.</p>
+        </div>
+        <div class="bb84-controls">
+          <label>Photons
+            <select id="bb84-count"><option value="16" selected>16</option><option value="24">24</option><option value="32">32</option></select>
+          </label>
+          <label class="toggle-label spy-toggle">
+            <input id="bb84-eve" type="checkbox">
+            <span>Enable Spy (Eve Intercept-Resend)</span>
+          </label>
+          <label>Fiber Noise: <strong id="bb84-noise-lbl">0%</strong>
+            <input id="bb84-noise" type="range" min="0" max="0.2" step="0.02" value="0">
+          </label>
+          <button id="btn-run-bb84" class="btn primary">Transmit Photons</button>
+        </div>
+      </div>
+      <div class="metrics-strip bb84-metrics">
+        <div class="metric-box"><span class="metric-lbl">Sifted Key Bits</span><strong id="bb84-sifted">—</strong></div>
+        <div class="metric-box"><span class="metric-lbl">Bit Errors (Matched Basis)</span><strong id="bb84-errors">—</strong></div>
+        <div class="metric-box"><span class="metric-lbl">QBER (Error Rate)</span><strong id="bb84-qber">—</strong></div>
+        <div class="metric-box"><span class="metric-lbl">Channel Security Verdict</span><strong id="bb84-verdict">—</strong></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Photon-by-Photon Quantum Channel Trace</h2>
+          <span class="muted">Alice Key: <code id="bb84-akey">—</code> | Bob Key: <code id="bb84-bkey">—</code></span>
+        </div>
+        <div class="table-wrap">
+          <table class="bb84-table">
+            <thead>
+              <tr>
+                <th>#</th><th>Alice Bit</th><th>Alice Basis</th><th>Eve Basis</th><th>Eve Read</th><th>Bob Basis</th><th>Bob Read</th><th>Basis Match</th><th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="bb84-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+  <dialog id="qasm-dialog" class="qasm-dialog">
+    <div class="card-head">
+      <h3>OpenQASM 2.0 Export</h3>
+      <button id="btn-close-qasm" class="btn small">Close</button>
+    </div>
+    <pre id="qasm-output"></pre>
+    <button id="btn-copy-qasm" class="btn primary">Copy OpenQASM</button>
+  </dialog>
+  <dialog id="import-qasm-dialog" class="qasm-dialog">
+    <div class="card-head">
+      <h3>Import OpenQASM 2.0</h3>
+      <button id="btn-close-import-qasm" class="btn small">Close</button>
+    </div>
+    <textarea id="import-qasm-input" rows="8" spellcheck="false" placeholder="OPENQASM 2.0;&#10;qreg q[5];&#10;h q[0];&#10;cx q[0],q[1];"></textarea>
+    <div id="import-qasm-error" class="error-banner hidden"></div>
+    <div class="lab-btn-row">
+      <button id="btn-apply-import-qasm" class="btn primary">Load Circuit</button>
+    </div>
+  </dialog>
+  <script src="app.min.js?v=28"></script>
+  <script
+    data-goatcounter="https://spst.goatcounter.com/count"
+    data-goatcounter-settings='{"no_onload": true}'
+    async
+    src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
