@@ -14,7 +14,7 @@
   <meta name="twitter:description" content="Watch 10-qubit Grover search, QFT, VQE, QEC, and BB84 eavesdropping live in your browser with Qiskit-compatible Python export.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2338bdf8'/><text x='32' y='41' font-size='28' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2307101f'>|ψ⟩</text></svg>">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.min.css?v=34">
+  <link rel="stylesheet" href="style.min.css?v=35">
 </head>
 <body>
   <header class="topbar">
@@ -78,19 +78,20 @@
           </div>
           <div class="card">
             <div class="card-head">
-              <h2>Gate Palette &amp; 10-Qubit Circuit</h2>
-              <span class="muted">Click a gate below to append using selected wires (q0..q9)</span>
+              <h2>Circuit Builder &amp; Interactive 10-Qubit Diagram</h2>
+              <span class="muted">Click any wire label (<code>q[i]</code>) or trailing <code>+</code> slot to place the selected gate directly</span>
             </div>
             <div class="gate-controls">
-              <label>q0 / Target <select id="sel-q0">
+              <label>Target (q0) <select id="sel-q0">
                 <option>0</option><option>1</option><option>2</option><option>3</option><option>4</option>
                 <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
               </select></label>
-              <label>q1 / Ctrl / CBit <select id="sel-q1">
+              <label>Control / CBit (q1) <select id="sel-q1">
                 <option>0</option><option selected>1</option><option>2</option><option>3</option><option>4</option>
                 <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
               </select></label>
-              <label>q2 (Toffoli) <select id="sel-q2">
+              <button type="button" id="btn-swap-wires" class="btn small secondary" title="Swap Target q0 and Control q1">q0 ↔ q1</button>
+              <label>q2 (CCNOT) <select id="sel-q2">
                 <option>0</option><option>1</option><option selected>2</option><option>3</option><option>4</option>
                 <option>5</option><option>6</option><option>7</option><option>8</option><option>9</option>
               </select></label>
@@ -99,20 +100,24 @@
               </label>
             </div>
             <div class="palette" id="gate-palette">
-              <button class="gate-btn" data-gate="H">H</button>
+              <span class="pal-group">1Q</span>
+              <button class="gate-btn selected-brush" data-gate="H">H</button>
               <button class="gate-btn" data-gate="X">X</button>
               <button class="gate-btn" data-gate="Y">Y</button>
               <button class="gate-btn" data-gate="Z">Z</button>
+              <span class="pal-group">Phase</span>
               <button class="gate-btn" data-gate="S">S</button>
               <button class="gate-btn" data-gate="T">T</button>
               <button class="gate-btn rot" data-gate="RX">RX(θ)</button>
               <button class="gate-btn rot" data-gate="RY">RY(θ)</button>
               <button class="gate-btn rot" data-gate="RZ">RZ(θ)</button>
               <button class="gate-btn rot" data-gate="PHASE">P(θ)</button>
+              <span class="pal-group">Multi</span>
               <button class="gate-btn ent" data-gate="CNOT">CNOT</button>
               <button class="gate-btn ent" data-gate="CZ">CZ</button>
               <button class="gate-btn ent" data-gate="SWAP">SWAP</button>
               <button class="gate-btn ent" data-gate="TOFFOLI">CCNOT</button>
+              <span class="pal-group">Measure / Macro</span>
               <button class="gate-btn meas" data-gate="M">M(q)</button>
               <button class="gate-btn meas" data-gate="IF_X">IF(c,X)</button>
               <button class="gate-btn meas" data-gate="IF_Z">IF(c,Z)</button>
@@ -120,6 +125,9 @@
               <button class="gate-btn ent" data-gate="X_ALL">X_ALL</button>
               <button class="gate-btn ent" data-gate="MCZ">MCZ</button>
               <button class="gate-btn ent" data-gate="GHZ_10">GHZ_10</button>
+            </div>
+            <div id="gate-explainer" class="gate-explainer">
+              <strong>H (Hadamard):</strong> Turns |0⟩ into a 50/50 quantum superposition |+⟩ — starting point for interference.
             </div>
             <div id="circuit-diagram" class="circuit-diagram" aria-label="10-qubit quantum circuit diagram"></div>
             <div class="scrubber-bar">
@@ -131,7 +139,15 @@
               </div>
               <span id="step-indicator" class="step-indicator">Step: All</span>
             </div>
-            <p class="hint-line">Tip: Click any step number (1, 2…) to scrub up to that gate, or click a gate box to remove it.</p>
+            <p class="hint-line">Tip: Click a step number to time-travel, click a gate box to remove it, or click a wire's trailing <code>+</code> slot to drop the active gate directly.</p>
+            <details class="code-peek-details" id="code-peek-details">
+              <summary>Live Code View (OpenQASM 3.0 &amp; Qiskit Python synced on every edit)</summary>
+              <div class="preset-row" style="margin:8px 0 6px">
+                <button type="button" class="chip active" data-peek-fmt="qiskit">Qiskit Python</button>
+                <button type="button" class="chip" data-peek-fmt="qasm3">OpenQASM 3.0</button>
+              </div>
+              <pre id="live-code-peek" class="code-preview" style="margin:0;max-height:175px"></pre>
+            </details>
           </div>
           <div class="card">
             <div class="card-head">
@@ -200,20 +216,26 @@
           </div>
           <div class="card">
             <div class="card-head">
-              <h2>10 Reduced Single-Qubit Bloch Spheres</h2>
-              <span class="muted">With +X/+Y axes, phase ring &amp; (θ, φ) hover readout</span>
+              <h2>Qubit Bloch Spheres <span id="bloch-active-badge" class="muted"></span></h2>
+              <div class="state-actions">
+                <label class="toggle-label" title="Hide unused ground |0⟩ spheres when circuit uses fewer than 10 qubits"><input id="chk-focus-bloch" type="checkbox" checked> Focus active wires</label>
+              </div>
             </div>
             <div id="bloch-grid" class="bloch-grid"></div>
           </div>
           <div class="card">
             <div class="card-head">
-              <h2>1,024-State Probabilities &amp; Phase</h2>
+              <h2>Probabilities, Amplitudes &amp; Phase Dials</h2>
               <div class="state-actions">
                 <label class="toggle-label"><input id="chk-nonzero" type="checkbox" checked> Non-zero only</label>
                 <label class="toggle-label"><input id="chk-all-states" type="checkbox"> Show all (&gt;128)</label>
                 <button id="btn-shots" class="btn small">Sample 1024 Shots</button>
                 <button id="btn-collapse" class="btn small">Collapse Measure</button>
               </div>
+            </div>
+            <div id="dirac-readout" class="dirac-readout"></div>
+            <div class="phase-legend">
+              <span>Phase clock dial: needle points to wave phase angle φ (12 o'clock = 0° / +1, 3 = 90° / +i, 6 = 180° / −1, 9 = 270° / −i)</span>
             </div>
             <div id="shot-summary" class="shot-summary hidden"></div>
             <div id="states-summary" class="hint-line hidden"></div>
@@ -388,7 +410,7 @@
           <div class="metric-box"><span class="metric-lbl">10Q VQE + &lt;H&gt; Step</span><strong id="b-vqe">—</strong></div>
           <div class="metric-box"><span class="metric-lbl">Pure State Footprint</span><strong id="b-mem">16 KB (L1)</strong></div>
         </div>
-        <p id="bench-summary" class="hint-line">Native C++20/Python SDK (v3.2) scales 1–20 qubits with FP32/FP64 SIMD, 3.84× fusion, &amp; 79k ckt/s batch verify (`bitket-verify`).</p>
+        <p id="bench-summary" class="hint-line">Native C++20/Python SDK (v3.2) scales 1–20 qubits with FP32/FP64 SIMD, 3.84× fusion, &amp; 79k ckt/s batch verify (<code>bitket-verify</code>).</p>
       </div>
       <div class="card">
         <div class="card-head">
@@ -408,7 +430,7 @@
               <tr><td>Web &amp; Native State Scaling</td><td class="win-cell"><strong>16 KB L1 (10Q)</strong> in-browser · <strong>1–20Q FP32/FP64 SIMD</strong> native</td><td>Dynamic Python/NumPy/Aer object overhead</td></tr>
               <tr><td>Live Circuit Scrubbing + Ideal Ghost Bars</td><td class="win-cell"><strong>Built-in Step 1..N</strong> + noisy vs ideal overlay</td><td>Not built into Composer / requires custom code</td></tr>
               <tr><td>Anti-Cheat Grader &amp; ?exam=1 Receipts</td><td class="win-cell"><strong>10 Multi-Probe Labs</strong> (incl. BV, Simon, QPE) + SHA-256</td><td>Requires external Jupyter/nbgrader servers</td></tr>
-              <tr><td>CI / RLVR Batch Verification</td><td class="win-cell"><strong>79,108 ckt/s</strong> via multi-threaded `bitket-verify batch` CLI</td><td>Serial Python test loops unless custom-parallelized</td></tr>
+              <tr><td>CI / RLVR Batch Verification</td><td class="win-cell"><strong>79,108 ckt/s</strong> via multi-threaded <code>bitket-verify batch</code> CLI</td><td>Serial Python test loops unless custom-parallelized</td></tr>
               <tr><td>&gt;20 Qubits &amp; Live IBM QPU Execution</td><td>Graduates cleanly via 1-click <strong>Export Qiskit Python</strong></td><td class="win-cell"><strong>Full &gt;30Q Aer &amp; Real Hardware QPUs</strong></td></tr>
             </tbody>
           </table>
@@ -458,7 +480,7 @@ with bitket.BitKetSession() as sess:
       <button id="btn-sample-qiskit" class="btn secondary">Sample Qiskit Snippet</button>
     </div>
   </dialog>
-  <script src="app.min.js?v=34"></script>
+  <script src="app.min.js?v=35"></script>
   <script
     data-goatcounter="https://spst.goatcounter.com/count"
     data-goatcounter-settings='{"no_onload": true}'
