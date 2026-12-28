@@ -14,14 +14,14 @@
   <meta name="twitter:description" content="Watch 10-qubit Grover search, QFT, VQE, QEC, and BB84 eavesdropping live in your browser with Qiskit-compatible Python export.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2338bdf8'/><text x='32' y='41' font-size='28' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2307101f'>|ψ⟩</text></svg>">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.min.css?v=35">
+  <link rel="stylesheet" href="style.min.css?v=39">
 </head>
 <body>
   <header class="topbar">
     <div class="brand">
       <div class="logo-mark">|ψ⟩</div>
       <div>
-        <h1>BitKet <span class="badge">v3.2 · 10Q Hardware Twin + Qiskit I/O</span></h1>
+        <h1>BitKet <span class="badge">v3.3 · 10Q Hardware Twin + PQC + Spin Map</span></h1>
         <p class="subtitle">Zero-Server 1,024-State (16 KB L1) Hilbert &amp; Cryptography Workbench</p>
       </div>
     </div>
@@ -67,6 +67,7 @@
                 <button class="chip" data-preset="bv">BV 5Q</button>
                 <button class="chip" data-preset="simon">Simon 2-to-1</button>
                 <button class="chip" data-preset="qpe">QPE φ=3/8</button>
+                <button class="chip" data-preset="spin">2×5 Spin Texture</button>
                 <button class="chip danger" id="btn-clear">Reset</button>
               </div>
             </div>
@@ -218,8 +219,12 @@
             <div class="card-head">
               <h2>Qubit Bloch Spheres <span id="bloch-active-badge" class="muted"></span></h2>
               <div class="state-actions">
+                <label class="toggle-label" title="Show 2×5 magnetic lattice spin vectors (<Sx, Sy> tilt + <Sz> polarity)"><input id="chk-spin-map" type="checkbox"> 2×5 Spin Map</label>
                 <label class="toggle-label" title="Hide unused ground |0⟩ spheres when circuit uses fewer than 10 qubits"><input id="chk-focus-bloch" type="checkbox" checked> Focus active wires</label>
               </div>
+            </div>
+            <div id="spin-map-wrap" class="spin-map-wrap hidden">
+              <svg id="spin-map-svg" class="spin-map-svg" width="380" height="128" viewBox="0 0 380 128" aria-label="2x5 magnetic spin texture lattice"></svg>
             </div>
             <div id="bloch-grid" class="bloch-grid"></div>
           </div>
@@ -393,6 +398,79 @@
             </table>
           </div>
         </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>ML-KEM ClientHello Bloat &amp; Firewall Fragmentation Simulator (UIDAI Jan 15 / RBI SETU)</h2>
+              <p class="muted">See how replacing 32 B <code>X25519</code> with 1,184 B <code>ML-KEM-768</code> + session tickets splits TCP packets across firewalls.</p>
+            </div>
+            <span id="pqc-mtu-badge" class="badge">—</span>
+          </div>
+          <div class="mtu-controls">
+            <label>Key Exchange Share
+              <select id="mtu-kex">
+                <option value="x25519">X25519 Classical (32 B share)</option>
+                <option value="x25519_mlkem768" selected>X25519MLKEM768 Hybrid (1,216 B · 38×)</option>
+                <option value="mlkem1024">ML-KEM-1024 Hybrid (1,600 B · 50×)</option>
+              </select>
+            </label>
+            <label>Network Path MTU
+              <select id="mtu-path">
+                <option value="1500">Standard Ethernet (1,500 MTU · 1,460 B TCP MSS)</option>
+                <option value="1420" selected>IPsec VPN / MPLS / UIDAI (1,420 MTU · 1,380 B TCP MSS)</option>
+                <option value="1380">PPPoE / GRE Tunnel (1,380 MTU · 1,340 B TCP MSS)</option>
+              </select>
+            </label>
+            <label class="toggle-label"><input id="mtu-resumed" type="checkbox" checked> Resumed Session Ticket (+240 B)</label>
+          </div>
+          <div class="mtu-bar-wrap">
+            <div class="mtu-bar-labels">
+              <span id="mtu-bar-text">ClientHello: — B vs Path TCP MSS: — B</span>
+              <strong id="mtu-seg-count">—</strong>
+            </div>
+            <div class="mtu-track" id="mtu-track">
+              <div id="mtu-seg1" class="mtu-seg1"></div>
+              <div id="mtu-seg2" class="mtu-seg2"></div>
+              <div id="mtu-mss-line" class="mtu-mss-line" title="Single-packet TCP MSS limit"></div>
+            </div>
+            <div id="mtu-diagnosis" class="hint-line"></div>
+          </div>
+          <div class="seed-bar mtu-cli-row">
+            <input id="mtu-cli-cmd" type="text" readonly value="bitket-verify pqc-probe api.your-bank-asa.in:443 --mtu 1420" aria-label="CLI PQC probe command">
+            <button id="btn-copy-pqc-probe" class="btn small secondary">Copy Probe CLI</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Offline CycloneDX 1.7 CBOM Inspector (Zero Uploads · Browser Sandbox)</h2>
+              <p class="muted">Inspect source files, configs, dependencies, or public PEM certificates purely in browser memory — private keys are automatically redacted and never read.</p>
+            </div>
+            <div class="preset-row">
+              <label class="btn small primary cbom-upload-lbl">
+                Scan Local Files
+                <input id="cbom-file-input" type="file" multiple class="hidden">
+              </label>
+              <button id="btn-cbom-sample" class="btn small secondary">Demo Fintech Repo</button>
+              <button id="btn-cbom-download" class="btn small secondary" disabled>Download CBOM 1.7 JSON</button>
+            </div>
+          </div>
+          <div id="cbom-summary-line" class="hint-line">Select local files (<code>.py</code>, <code>.js</code>, <code>.go</code>, <code>nginx.conf</code>, <code>.pem</code>, <code>requirements.txt</code>) or click <strong>Demo Fintech Repo</strong>.</div>
+          <div id="cbom-table-wrap" class="table-wrap hidden">
+            <table class="bb84-table compare-table">
+              <thead>
+                <tr>
+                  <th>Algorithm</th><th>Severity</th><th>HNDL Score</th><th>Hits</th><th>Migration Target (NIST FIPS)</th>
+                </tr>
+              </thead>
+              <tbody id="cbom-tbody"></tbody>
+            </table>
+          </div>
+          <div class="seed-bar mtu-cli-row">
+            <input id="cbom-cli-cmd" type="text" readonly value="bitket-cbom scan ./your-service --fail-on-critical --json" aria-label="CLI CBOM scanner command">
+            <button id="btn-copy-cbom-cli" class="btn small secondary">Copy CBOM CLI</button>
+          </div>
+        </div>
       </div>
     </section>
     <section id="tab-pitch" class="tab-panel">
@@ -410,28 +488,29 @@
           <div class="metric-box"><span class="metric-lbl">10Q VQE + &lt;H&gt; Step</span><strong id="b-vqe">—</strong></div>
           <div class="metric-box"><span class="metric-lbl">Pure State Footprint</span><strong id="b-mem">16 KB (L1)</strong></div>
         </div>
-        <p id="bench-summary" class="hint-line">Native C++20/Python SDK (v3.2) scales 1–20 qubits with FP32/FP64 SIMD, 3.84× fusion, &amp; 79k ckt/s batch verify (<code>bitket-verify</code>).</p>
+        <p id="bench-summary" class="hint-line">Native C++20/Python SDK (v3.3) scales 1–22 qubits with FP16/FP32/FP64 NEON SIMD, 3.84× fusion, <code>bitket-verify</code>, <code>bitket-cbom</code> &amp; <code>bitket-mcp</code>.</p>
       </div>
       <div class="card">
         <div class="card-head">
           <h2>Why Teams Adopt BitKet Over Qiskit for Education, PQC &amp; CI</h2>
-          <span class="muted">1-click Qiskit Python / OpenQASM 3.0 export keeps &gt;20-qubit &amp; real QPU graduation effortless</span>
+          <span class="muted">1-click Qiskit Python / OpenQASM 3.0 export keeps &gt;22-qubit &amp; real QPU graduation effortless</span>
         </div>
         <div class="table-wrap">
           <table class="bb84-table compare-table">
             <thead>
               <tr>
-                <th>Capability</th><th>BitKet v3.2 (10Q Web + 1–20Q C++20/Python SDK)</th><th>Qiskit + Aer / IBM Composer</th>
+                <th>Capability</th><th>BitKet v3.3 (10Q Web + 1–22Q C++20/Python SDK)</th><th>Qiskit + Aer / IBM Composer</th>
               </tr>
             </thead>
             <tbody>
               <tr><td>Day-1 Setup &amp; Install Size</td><td class="win-cell"><strong>0 MB / Instant URL</strong> (or 0-dep Python SDK)</td><td>Hundreds of MB Python/Conda/Qiskit/Aer stack</td></tr>
               <tr><td>Air-Gapped / Firewall Lab Ready</td><td class="win-cell"><strong>100% Offline PWA</strong> · Zero external telemetry egress</td><td>Needs pip/wheels or IBM cloud auth</td></tr>
-              <tr><td>Web &amp; Native State Scaling</td><td class="win-cell"><strong>16 KB L1 (10Q)</strong> in-browser · <strong>1–20Q FP32/FP64 SIMD</strong> native</td><td>Dynamic Python/NumPy/Aer object overhead</td></tr>
+              <tr><td>Web &amp; Native State Scaling</td><td class="win-cell"><strong>16 KB L1 (10Q)</strong> in-browser · <strong>1–22Q FP16/FP32/FP64 SIMD</strong> native</td><td>Dynamic Python/NumPy/Aer object overhead</td></tr>
               <tr><td>Live Circuit Scrubbing + Ideal Ghost Bars</td><td class="win-cell"><strong>Built-in Step 1..N</strong> + noisy vs ideal overlay</td><td>Not built into Composer / requires custom code</td></tr>
               <tr><td>Anti-Cheat Grader &amp; ?exam=1 Receipts</td><td class="win-cell"><strong>10 Multi-Probe Labs</strong> (incl. BV, Simon, QPE) + SHA-256</td><td>Requires external Jupyter/nbgrader servers</td></tr>
-              <tr><td>CI / RLVR Batch Verification</td><td class="win-cell"><strong>79,108 ckt/s</strong> via multi-threaded <code>bitket-verify batch</code> CLI</td><td>Serial Python test loops unless custom-parallelized</td></tr>
-              <tr><td>&gt;20 Qubits &amp; Live IBM QPU Execution</td><td>Graduates cleanly via 1-click <strong>Export Qiskit Python</strong></td><td class="win-cell"><strong>Full &gt;30Q Aer &amp; Real Hardware QPUs</strong></td></tr>
+              <tr><td>CI Verification &amp; AI Agent Tooling</td><td class="win-cell"><strong>79,108 ckt/s</strong> <code>bitket-verify</code> + 0-dep <strong><code>bitket-mcp</code></strong> stdio server</td><td>Serial Python loops; requires external wrappers</td></tr>
+              <tr><td>Post-Quantum Security (PQC &amp; CBOM)</td><td class="win-cell"><strong>ML-KEM MTU Probe</strong> + offline <strong>CycloneDX 1.7 <code>bitket-cbom</code></strong></td><td>No TLS middlebox probe or CBOM scanner</td></tr>
+              <tr><td>Spin Materials &amp; Hardware QPU Handoff</td><td class="win-cell"><strong>2×5 Spin Map + Residual VQE</strong> + 1-click <strong>Qiskit Python</strong> export</td><td><strong>Full &gt;30Q Aer &amp; Real Hardware QPUs</strong></td></tr>
             </tbody>
           </table>
         </div>
@@ -480,7 +559,7 @@ with bitket.BitKetSession() as sess:
       <button id="btn-sample-qiskit" class="btn secondary">Sample Qiskit Snippet</button>
     </div>
   </dialog>
-  <script src="app.min.js?v=35"></script>
+  <script src="app.min.js?v=39"></script>
   <script
     data-goatcounter="https://spst.goatcounter.com/count"
     data-goatcounter-settings='{"no_onload": true}'
