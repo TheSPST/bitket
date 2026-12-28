@@ -14,7 +14,7 @@
   <meta name="twitter:description" content="Watch 10-qubit Grover search, QFT, VQE, QEC, and BB84 eavesdropping live in your browser with Qiskit-compatible Python export.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2338bdf8'/><text x='32' y='41' font-size='28' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2307101f'>|ψ⟩</text></svg>">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.min.css?v=39">
+  <link rel="stylesheet" href="style.min.css?v=40">
 </head>
 <body>
   <header class="topbar">
@@ -28,6 +28,7 @@
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" data-tab="workbench">Circuit Workbench</button>
       <button class="tab-btn" data-tab="labs">Guided Labs (10)</button>
+      <button class="tab-btn" data-tab="materials">Spin &amp; Materials Lab</button>
       <button class="tab-btn" data-tab="bb84">Security: QKD &amp; PQC</button>
       <button class="tab-btn" data-tab="pitch">vs Qiskit &amp; Speed</button>
     </nav>
@@ -304,6 +305,78 @@
         </div>
       </div>
     </section>
+    <section id="tab-materials" class="tab-panel">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>2×5 Magnetic Spin &amp; Materials Trotter Lab (1,024-State L1 Engine)</h2>
+            <p class="muted">Real-time Suzuki-Trotter time evolution e<sup>−iHt</sup> across 2D Heisenberg + Dzyaloshinskii–Moriya (DMI), Transverse Ising &amp; Kitaev honeycomb lattices.</p>
+          </div>
+          <div class="preset-row">
+            <button id="btn-mat-play" class="btn small primary">Play Trotter</button>
+            <button id="btn-mat-step" class="btn small secondary">+1 Step (Δt)</button>
+            <button id="btn-mat-reset" class="btn small secondary">Reset State</button>
+            <button id="btn-mat-sync-wb" class="btn small secondary">Sync to Workbench Spin Map</button>
+          </div>
+        </div>
+        <div class="mtu-controls materials-controls">
+          <label>Hamiltonian Model
+            <select id="mat-model">
+              <option value="heisenberg" selected>2D Heisenberg + DMI (Chiral Spin-Orbit)</option>
+              <option value="tfim">2D Transverse-Field Ising (TFIM)</option>
+              <option value="kitaev">Kitaev Honeycomb (Topological Spin Liquid)</option>
+            </select>
+          </label>
+          <label>Initial Spin Order
+            <select id="mat-init">
+              <option value="neel" selected>Néel Antiferromagnet (|01010/10101⟩)</option>
+              <option value="domain">Domain Wall (q0..4 ↑ / q5..9 ↓)</option>
+              <option value="chiral">Chiral Tilted State (RY + CZ)</option>
+              <option value="ground">Polarized Ground |0…0⟩</option>
+            </select>
+          </label>
+          <label>DMI / Coupling J<sub>dmi</sub>: <strong id="mat-dmi-val">0.35</strong>
+            <input id="mat-dmi" type="range" min="0" max="1.2" step="0.05" value="0.35">
+          </label>
+          <label>Zeeman / Field h: <strong id="mat-hz-val">0.20</strong>
+            <input id="mat-hz" type="range" min="-1.0" max="1.0" step="0.05" value="0.20">
+          </label>
+          <label>Trotter Δt: <strong id="mat-dt-val">0.08</strong>
+            <input id="mat-dt" type="range" min="0.02" max="0.20" step="0.02" value="0.08">
+          </label>
+        </div>
+        <div class="metrics-strip">
+          <div class="metric-box"><span class="metric-lbl">Step · Time t</span><strong id="mat-time">0 · t = 0.00</strong></div>
+          <div class="metric-box"><span class="metric-lbl">Energy &lt;H&gt;</span><strong id="mat-energy">—</strong></div>
+          <div class="metric-box"><span class="metric-lbl">&lt;M<sub>z</sub>&gt; / Néel Order</span><strong id="mat-mag">—</strong></div>
+          <div class="metric-box"><span class="metric-lbl">Half-Cut Entropy S(A)</span><strong id="mat-entropy">—</strong></div>
+        </div>
+      </div>
+      <div class="materials-grid">
+        <div class="card">
+          <div class="card-head">
+            <h3>Live 2×5 Spin Vector Lattice (&lt;S<sub>x</sub>, S<sub>y</sub>, S<sub>z</sub>&gt;)</h3>
+            <span id="mat-step-ms" class="badge">— ms/step</span>
+          </div>
+          <div class="spin-map-wrap">
+            <svg id="mat-spin-map-svg" class="spin-map-svg mat-svg-lg" viewBox="0 0 380 140" aria-label="2x5 live spin dynamics lattice"></svg>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <h3>Trotter Magnetization &amp; Néel Order Trajectory</h3>
+            <span class="muted">Live &lt;M<sub>z</sub>&gt; (cyan) vs Staggered Néel (gold)</span>
+          </div>
+          <svg id="mat-traj-svg" class="bench-svg" viewBox="0 0 420 145" aria-label="Trotter magnetization trajectory plot"></svg>
+        </div>
+      </div>
+      <div class="card">
+        <div class="seed-bar mtu-cli-row">
+          <input id="mat-cli-cmd" type="text" readonly value="bitket-verify materials --model heisenberg --rows 4 --cols 4 --layers 2 --epochs 12 --json" aria-label="Native 24Q Adjoint VQE CLI command">
+          <button id="btn-copy-mat-cli" class="btn small secondary">Copy 16Q–24Q VQE CLI</button>
+        </div>
+      </div>
+    </section>
     <section id="tab-bb84" class="tab-panel">
       <div class="card bb84-header">
         <div>
@@ -488,29 +561,40 @@
           <div class="metric-box"><span class="metric-lbl">10Q VQE + &lt;H&gt; Step</span><strong id="b-vqe">—</strong></div>
           <div class="metric-box"><span class="metric-lbl">Pure State Footprint</span><strong id="b-mem">16 KB (L1)</strong></div>
         </div>
-        <p id="bench-summary" class="hint-line">Native C++20/Python SDK (v3.3) scales 1–22 qubits with FP16/FP32/FP64 NEON SIMD, 3.84× fusion, <code>bitket-verify</code>, <code>bitket-cbom</code> &amp; <code>bitket-mcp</code>.</p>
+        <p id="bench-summary" class="hint-line">Native C++20/Python SDK (v3.3) scales 1–24 qubits with FP16/FP32/FP64 multi-core NEON SIMD, Adjoint VQE, 161k ckt/s batch verify, <code>bitket-cbom</code> &amp; <code>bitket-mcp</code>.</p>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Verified M1 Native Scaling: 24Q FP16 Multi-Core Pool &amp; Adjoint VQE</h2>
+            <p class="muted">Measured locally on 8-core Apple Silicon M1 via <code>benchmarks/bench_sprint3_materials.py</code>, <code>bench_vs_qiskit.py</code> &amp; <code>bench_sprint2_scaling.py</code>.</p>
+          </div>
+          <span class="badge">Real Local Measurements</span>
+        </div>
+        <div class="metrics-strip" id="bench-native-highlights"></div>
+        <svg id="bench-scaling-svg" class="bench-svg" viewBox="0 0 760 220" aria-label="BitKet native C++20 and Adjoint VQE benchmark chart"></svg>
       </div>
       <div class="card">
         <div class="card-head">
           <h2>Why Teams Adopt BitKet Over Qiskit for Education, PQC &amp; CI</h2>
-          <span class="muted">1-click Qiskit Python / OpenQASM 3.0 export keeps &gt;22-qubit &amp; real QPU graduation effortless</span>
+          <span class="muted">1-click Qiskit Python / OpenQASM 3.0 export keeps &gt;24-qubit &amp; real QPU graduation effortless</span>
         </div>
         <div class="table-wrap">
           <table class="bb84-table compare-table">
             <thead>
               <tr>
-                <th>Capability</th><th>BitKet v3.3 (10Q Web + 1–22Q C++20/Python SDK)</th><th>Qiskit + Aer / IBM Composer</th>
+                <th>Capability</th><th>BitKet v3.3 (10Q Web + 1–24Q C++20/Python SDK)</th><th>Qiskit + Aer / IBM Composer</th>
               </tr>
             </thead>
             <tbody>
               <tr><td>Day-1 Setup &amp; Install Size</td><td class="win-cell"><strong>0 MB / Instant URL</strong> (or 0-dep Python SDK)</td><td>Hundreds of MB Python/Conda/Qiskit/Aer stack</td></tr>
               <tr><td>Air-Gapped / Firewall Lab Ready</td><td class="win-cell"><strong>100% Offline PWA</strong> · Zero external telemetry egress</td><td>Needs pip/wheels or IBM cloud auth</td></tr>
-              <tr><td>Web &amp; Native State Scaling</td><td class="win-cell"><strong>16 KB L1 (10Q)</strong> in-browser · <strong>1–22Q FP16/FP32/FP64 SIMD</strong> native</td><td>Dynamic Python/NumPy/Aer object overhead</td></tr>
+              <tr><td>Web &amp; Native State Scaling</td><td class="win-cell"><strong>16 KB L1 (10Q)</strong> browser · <strong>1–24Q FP16 (64 MB) Multi-Core NEON</strong></td><td>Dynamic Python/NumPy/Aer object overhead</td></tr>
               <tr><td>Live Circuit Scrubbing + Ideal Ghost Bars</td><td class="win-cell"><strong>Built-in Step 1..N</strong> + noisy vs ideal overlay</td><td>Not built into Composer / requires custom code</td></tr>
               <tr><td>Anti-Cheat Grader &amp; ?exam=1 Receipts</td><td class="win-cell"><strong>10 Multi-Probe Labs</strong> (incl. BV, Simon, QPE) + SHA-256</td><td>Requires external Jupyter/nbgrader servers</td></tr>
-              <tr><td>CI Verification &amp; AI Agent Tooling</td><td class="win-cell"><strong>79,108 ckt/s</strong> <code>bitket-verify</code> + 0-dep <strong><code>bitket-mcp</code></strong> stdio server</td><td>Serial Python loops; requires external wrappers</td></tr>
+              <tr><td>CI Verification &amp; AI Agent Tooling</td><td class="win-cell"><strong>97k–161k ckt/s</strong> <code>bitket-verify</code> + 0-dep <strong><code>bitket-mcp</code></strong> stdio server</td><td>Serial Python loops; requires external wrappers</td></tr>
               <tr><td>Post-Quantum Security (PQC &amp; CBOM)</td><td class="win-cell"><strong>ML-KEM MTU Probe</strong> + offline <strong>CycloneDX 1.7 <code>bitket-cbom</code></strong></td><td>No TLS middlebox probe or CBOM scanner</td></tr>
-              <tr><td>Spin Materials &amp; Hardware QPU Handoff</td><td class="win-cell"><strong>2×5 Spin Map + Residual VQE</strong> + 1-click <strong>Qiskit Python</strong> export</td><td><strong>Full &gt;30Q Aer &amp; Real Hardware QPUs</strong></td></tr>
+              <tr><td>Spin Materials &amp; Adjoint VQE</td><td class="win-cell"><strong>Spin &amp; Materials Lab + 24Q Adjoint VQE</strong> + 1-click <strong>Qiskit Python</strong> export</td><td><strong>Full &gt;30Q Aer &amp; Real Hardware QPUs</strong></td></tr>
             </tbody>
           </table>
         </div>
@@ -559,7 +643,7 @@ with bitket.BitKetSession() as sess:
       <button id="btn-sample-qiskit" class="btn secondary">Sample Qiskit Snippet</button>
     </div>
   </dialog>
-  <script src="app.min.js?v=39"></script>
+  <script src="app.min.js?v=40"></script>
   <script
     data-goatcounter="https://spst.goatcounter.com/count"
     data-goatcounter-settings='{"no_onload": true}'
