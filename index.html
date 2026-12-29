@@ -14,7 +14,7 @@
   <meta name="twitter:description" content="Watch 10-qubit Grover search, QFT, VQE, QEC, and BB84 eavesdropping live in your browser with Qiskit-compatible Python export.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2338bdf8'/><text x='32' y='41' font-size='28' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2307101f'>|ψ⟩</text></svg>">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.min.css?v=41">
+  <link rel="stylesheet" href="style.min.css?v=42">
 </head>
 <body>
   <header class="topbar">
@@ -309,8 +309,8 @@
       <div class="card">
         <div class="card-head">
           <div>
-            <h2>2×5 Magnetic Spin &amp; Materials Trotter Lab (1,024-State L1 Engine)</h2>
-            <p class="muted">Real-time Suzuki-Trotter time evolution e<sup>−iHt</sup> across 2D Heisenberg + Dzyaloshinskii–Moriya (DMI), Transverse Ising &amp; Kitaev honeycomb lattices.</p>
+            <h2>2×5 Magnetic Spin &amp; Clean-Tech Materials Lab (1,024-State L1 Engine)</h2>
+            <p class="muted">Real-time Suzuki-Trotter time evolution e<sup>−iHt</sup> across Clean-Tech Battery Cathodes (LiNiO<sub>2</sub>/NMC), L1<sub>0</sub>-MnAl EV Magnets, Kagome Catalysts, J<sub>1</sub>-J<sub>2</sub>, Heisenberg+DMI, TFIM &amp; Kitaev lattices.</p>
           </div>
           <div class="preset-row">
             <button id="btn-mat-play" class="btn small primary">Play Trotter</button>
@@ -319,10 +319,23 @@
             <button id="btn-mat-sync-wb" class="btn small secondary">Sync to Workbench Spin Map</button>
           </div>
         </div>
+        <div class="preset-row mat-presets">
+          <button class="chip" data-mat-preset="lno_cathode">LiNiO₂ / NMC Cathode</button>
+          <button class="chip" data-mat-preset="mnal_magnet">L1₀-MnAl EV Magnet</button>
+          <button class="chip" data-mat-preset="kagome">Kagome Catalyst</button>
+          <button class="chip" data-mat-preset="j1_j2">J₁-J₂ Frustrated</button>
+          <button class="chip active" data-mat-preset="heisenberg">Heisenberg + DMI</button>
+          <button class="chip" data-mat-preset="tfim">2D TFIM</button>
+          <button class="chip" data-mat-preset="kitaev">Kitaev Honeycomb</button>
+        </div>
         <div class="mtu-controls materials-controls">
           <label>Hamiltonian Model
             <select id="mat-model">
               <option value="heisenberg" selected>2D Heisenberg + DMI (Chiral Spin-Orbit)</option>
+              <option value="lno_cathode">LiNiO₂ / High-Ni NMC Triangular Cathode</option>
+              <option value="mnal_magnet">L1₀-MnAl EV Traction Ferromagnet</option>
+              <option value="kagome">Kagome Clean-Tech Catalyst (DMI Chiral)</option>
+              <option value="j1_j2">J₁-J₂ Frustrated Square (Diagonal J₂)</option>
               <option value="tfim">2D Transverse-Field Ising (TFIM)</option>
               <option value="kitaev">Kitaev Honeycomb (Topological Spin Liquid)</option>
             </select>
@@ -372,9 +385,19 @@
       </div>
       <div class="card">
         <div class="seed-bar mtu-cli-row">
-          <input id="mat-cli-cmd" type="text" readonly value="bitket-verify materials --model heisenberg --rows 4 --cols 4 --layers 2 --epochs 12 --json" aria-label="Native 24Q Adjoint VQE CLI command">
-          <button id="btn-copy-mat-cli" class="btn small secondary">Copy 16Q–24Q VQE CLI</button>
+          <input id="mat-cli-cmd" type="text" readonly value="bitket-verify materials --model heisenberg --rows 4 --cols 4 --layers 2 --epochs 12 --json" aria-label="Native 12Q-24Q Adjoint VQE & Clean-Tech CLI command">
+          <button id="btn-copy-mat-cli" class="btn small secondary">Copy Native CLI</button>
         </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h3>Verified 12Q–24Q Clean-Tech R&amp;D &amp; Quantum Chemistry Proof (<code>bitket v3.3.0</code>)</h3>
+            <p class="muted">Measured locally on 8-core Apple Silicon M1 using C++20 FP16→FP64 Adjoint VQE, <code>TB2J</code> DFT import, and number-conserving <code>UCC</code> FCIDUMP solvers.</p>
+          </div>
+          <span class="badge">Zero-Source .whl + .dmg</span>
+        </div>
+        <div class="proof-grid" id="mat-cleantech-proof"></div>
       </div>
     </section>
     <section id="tab-bb84" class="tab-panel">
@@ -576,6 +599,33 @@
       </div>
       <div class="card">
         <div class="card-head">
+          <div>
+            <h2>Live India &amp; Global PQC Plumbing Audit (<code>X25519MLKEM768</code> + <code>1,380 B</code> MTU)</h2>
+            <p id="pitch-pqc-summary" class="muted">Verified Dec 29, 2026 via <code>bitket-verify pqc-probe</code> across 10 public HTTPS endpoints &amp; offline CycloneDX 1.7 <code>bitket-cbom scan</code>.</p>
+          </div>
+          <span class="badge">v3.3 Live Proof Study</span>
+        </div>
+        <div class="metrics-strip" id="pitch-pqc-highlights"></div>
+        <div class="table-wrap">
+          <table class="bb84-table compare-table">
+            <thead>
+              <tr>
+                <th>Public Endpoint (:443)</th><th>Verdict</th><th>Group</th><th>Fresh / Resumed</th><th>RTT</th><th>Observed Behavior</th>
+              </tr>
+            </thead>
+            <tbody id="pitch-pqc-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head">
+          <h2>Clean-Tech Materials &amp; Quantum Chemistry Proof (<code>v3.3.0</code>)</h2>
+          <span class="muted">Zero-source ARM64 wheel (<code>257.9 KB</code>), macOS <code>.dmg</code> (<code>2.79 MB</code>) &amp; 11-tool <code>bitket-mcp</code></span>
+        </div>
+        <div class="proof-grid" id="pitch-cleantech-proof"></div>
+      </div>
+      <div class="card">
+        <div class="card-head">
           <h2>Why Teams Adopt BitKet Over Qiskit for Education, PQC &amp; CI</h2>
           <span class="muted">1-click Qiskit Python / OpenQASM 3.0 export keeps &gt;24-qubit &amp; real QPU graduation effortless</span>
         </div>
@@ -643,7 +693,7 @@ with bitket.BitKetSession() as sess:
       <button id="btn-sample-qiskit" class="btn secondary">Sample Qiskit Snippet</button>
     </div>
   </dialog>
-  <script src="app.min.js?v=41"></script>
+  <script src="app.min.js?v=42"></script>
   <script
     data-goatcounter="https://spst.goatcounter.com/count"
     data-goatcounter-settings='{"no_onload": true}'
