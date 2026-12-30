@@ -14,7 +14,7 @@
   <meta name="twitter:description" content="Watch 10-qubit Grover search, QFT, VQE, QEC, and BB84 eavesdropping live in your browser with Qiskit-compatible Python export.">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%2338bdf8'/><text x='32' y='41' font-size='28' font-family='monospace' font-weight='bold' text-anchor='middle' fill='%2307101f'>|ψ⟩</text></svg>">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="style.min.css?v=42">
+  <link rel="stylesheet" href="style.min.css?v=43">
 </head>
 <body>
   <header class="topbar">
@@ -387,6 +387,7 @@
         <div class="seed-bar mtu-cli-row">
           <input id="mat-cli-cmd" type="text" readonly value="bitket-verify materials --model heisenberg --rows 4 --cols 4 --layers 2 --epochs 12 --json" aria-label="Native 12Q-24Q Adjoint VQE & Clean-Tech CLI command">
           <button id="btn-copy-mat-cli" class="btn small secondary">Copy Native CLI</button>
+          <button id="btn-mat-export-qiskit" class="btn small primary">Export Trotter → Qiskit / QASM</button>
         </div>
       </div>
       <div class="card">
@@ -535,6 +536,15 @@
             <input id="mtu-cli-cmd" type="text" readonly value="bitket-verify pqc-probe api.your-bank-asa.in:443 --mtu 1420" aria-label="CLI PQC probe command">
             <button id="btn-copy-pqc-probe" class="btn small secondary">Copy Probe CLI</button>
           </div>
+          <details class="code-peek-details">
+            <summary>Paste Live <code>bitket-verify pqc-probe --json</code> Output (Offline Visualizer)</summary>
+            <textarea id="mtu-json-input" rows="3" spellcheck="false" style="width:100%;margin-top:8px;background:#0a0f19;color:var(--text);border:1px solid var(--border);border-radius:8px;padding:8px;font-size:11px;font-family:var(--mono)" placeholder='Paste JSON from `bitket-verify pqc-probe uidai.gov.in --mtu 1380 --json`...'></textarea>
+            <div class="lab-btn-row">
+              <button id="btn-mtu-json-apply" class="btn small primary">Visualize JSON Result</button>
+              <button id="btn-mtu-sample-uidai" class="btn small secondary">Sample: uidai.gov.in (MLKEM_READY)</button>
+              <button id="btn-mtu-sample-rbi" class="btn small secondary">Sample: www.rbi.org.in (Alert 47)</button>
+            </div>
+          </details>
         </div>
         <div class="card">
           <div class="card-head">
@@ -566,6 +576,13 @@
             <input id="cbom-cli-cmd" type="text" readonly value="bitket-cbom scan ./your-service --fail-on-critical --json" aria-label="CLI CBOM scanner command">
             <button id="btn-copy-cbom-cli" class="btn small secondary">Copy CBOM CLI</button>
           </div>
+          <details class="code-peek-details">
+            <summary>GitHub Actions CI + SARIF 2.1.0 Workflow (<code>bitket-cbom --sarif</code>)</summary>
+            <pre id="cbom-ci-yml" class="code-preview" style="margin-top:8px">- run: bitket-cbom scan . --sarif bitket-cbom.sarif --fail-on-critical
+- uses: github/codeql-action/upload-sarif@v3
+  with: { sarif_file: bitket-cbom.sarif }</pre>
+            <button id="btn-copy-cbom-ci" class="btn small secondary" style="margin-top:6px">Copy CI Snippet</button>
+          </details>
         </div>
       </div>
     </section>
@@ -620,7 +637,7 @@
       <div class="card">
         <div class="card-head">
           <h2>Clean-Tech Materials &amp; Quantum Chemistry Proof (<code>v3.3.0</code>)</h2>
-          <span class="muted">Zero-source ARM64 wheel (<code>257.9 KB</code>), macOS <code>.dmg</code> (<code>2.79 MB</code>) &amp; 11-tool <code>bitket-mcp</code></span>
+          <span class="muted">Zero-source ARM64 wheel (<code>269.7 KB</code>), macOS <code>.dmg</code> (<code>2.80 MB</code>) &amp; 11-tool <code>bitket-mcp</code></span>
         </div>
         <div class="proof-grid" id="pitch-cleantech-proof"></div>
       </div>
@@ -693,7 +710,7 @@ with bitket.BitKetSession() as sess:
       <button id="btn-sample-qiskit" class="btn secondary">Sample Qiskit Snippet</button>
     </div>
   </dialog>
-  <script src="app.min.js?v=42"></script>
+  <script src="app.min.js?v=43"></script>
   <script
     data-goatcounter="https://spst.goatcounter.com/count"
     data-goatcounter-settings='{"no_onload": true}'
